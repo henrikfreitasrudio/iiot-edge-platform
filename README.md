@@ -1,91 +1,119 @@
 # 🍓 IIoT Edge Platform (Raspberry Pi)
 
-Sistema completo de IIoT rodando em edge computing com Raspberry Pi, responsável por coletar, processar e disponibilizar dados enviados por dispositivos ESP32.
+Plataforma completa de IIoT rodando em edge computing com Raspberry Pi, responsável por **coletar, processar, armazenar e disponibilizar dados de sensores em tempo real**.
 
 ## 🎯 Objetivo
 
-Criar uma plataforma real de IIoT com:
+Construir uma arquitetura real de IIoT com:
 
-* Dispositivos embarcados enviando dados
-* Raspberry Pi como gateway local
-* Backend containerizado
-* Armazenamento e visualização
+- Dispositivos embarcados (ESP32-C6)
+- Comunicação assíncrona via MQTT
+- Processamento desacoplado (worker)
+- Banco otimizado para séries temporais (InfluxDB)
+- API para consumo dos dados (FastAPI)
 
 ## 🧠 Arquitetura
-
-```
-ESP32 (sensor)
-     ↓ Wi-Fi
-Raspberry Pi (Docker)
-     ↓
-FastAPI Backend
-     ↓
-Banco de Dados
+```text
+[ESP32-C6] → [MQTT Broker] → [Worker] → [InfluxDB] → [FastAPI] → [Dashboard]
 ```
 
 ## 🛠️ Tecnologias
 
-* Raspberry Pi Zero 2W
-* Docker + Docker Compose
-* FastAPI
-* PostgreSQL
-* MQTT (futuro)
-* Nginx (futuro)
+### Edge
+- Raspberry Pi Zero 2W
+- Docker + Docker Compose
+
+### Backend
+- FastAPI (em desenvolvimento)
+- Python
+
+### Comunicação
+- MQTT (Mosquitto)
+
+### Processamento
+- Worker assíncrono (Python + Paho MQTT)
+
+### Banco de Dados
+- InfluxDB (Time-Series Database)
+
 
 ## 📦 Serviços (Docker)
 
-* API (FastAPI)
-* Banco de dados
-* (Futuro) Broker MQTT
-* (Futuro) Grafana
+- **MQTT Broker** (Mosquitto)
+- **Worker** (consome dados MQTT e salva no banco)
+- **InfluxDB** (armazenamento de séries temporais)
+- **Simulator** (simula ESP32 – fase atual)
+- **API** (FastAPI – próxima etapa)
 
 ## ▶️ Subindo o ambiente
 
 ```bash
-docker-compose up -d
+docker compose up --build
 ```
 
-## 🌐 Endpoints
-
-* `POST /sensor-data` → Recebe dados do ESP32
-* `GET /sensor-data` → Consulta dados
-
-## 📡 Exemplo de fluxo
-
-1. ESP32 lê sensor
-2. Envia via HTTP para Raspberry Pi
-3. API processa e salva
-4. Dados disponíveis via API
-
-## 📁 Estrutura
-
+## 📡 Fluxo de dados (atual)
+Simulator (ou ESP32 futuramente) gera dados
+Publica via MQTT (iot/sensors)
+Worker consome os dados
+Worker processa e salva no InfluxDB
+Dados ficam disponíveis para consulta
 ```
-.
+
+## 🧪 Exemplo de payload
+```bash
+{
+  "device": "sim_esp32",
+  "temperature": 25.3,
+  "pressure": 70.1
+}
+```
+
+## 📁 Estrutura do projeto
+
 ├── docker-compose.yml
-├── backend/
-│   ├── app/
+├── .env
+├── simulator/
+│   ├── publisher.py
 │   └── Dockerfile
-```
+├── worker/
+│   ├── consumer.py
+│   └── Dockerfile
+├── api/               # (em desenvolvimento)
+└── README.md
+
+
+## 📊 Visualização de dados
+
+Acesse o InfluxDB:
+
+http://localhost:8086
+Bucket: iot
+Measurement: sensor_data
+
+
+## 🚧 Próximas etapas
+ Criar API com FastAPI
+ Substituir simulator por ESP32 real (ESP-IDF)
+ Criar endpoints de consulta (/sensors)
+ Adicionar autenticação
+ Dashboard (Grafana)
+
 
 ## 🔐 Segurança (planejado)
-
-* JWT Authentication
-* API Key por dispositivo
-* HTTPS
-
-## 🔮 Roadmap
-
-* [ ] Integração MQTT
-* [ ] Dashboard com Grafana
-* [ ] Sistema de alertas
-* [ ] OTA para ESP32
-* [ ] Edge AI (visão computacional)
+Token de acesso no InfluxDB
+API Key por dispositivo
+HTTPS (futuro)
+MQTT com autenticação
 
 ## 🎯 Aplicações
+Monitoramento industrial (IIoT)
+Telemetria de sensores
+Agricultura inteligente
+Sistemas embarcados conectados
 
-* Monitoramento industrial
-* Agricultura inteligente
-* Automação residencial
-* Sistemas embarcados distribuídos
-
----
+## 🧠 Conceitos aplicados
+Arquitetura orientada a eventos
+Edge computing
+Processamento assíncrono
+Time-series data
+Sistemas distribuídos
